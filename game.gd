@@ -3,7 +3,7 @@ extends Node2D
 ## кружки с буквами и протяжка пальцем.
 
 const LEVELS := preload("res://levels.gd")
-const CURRENCY_ICON := preload("res://currency_icon.gd")
+const CURRENCY_ICON := preload("res://prize_icon.gd")
 const HINTS := preload("res://hint_costs.gd")
 const SKINS := preload("res://skins.gd")
 
@@ -493,8 +493,7 @@ func _build_fail_panel() -> void:
 	continue_row.add_child(fail_continue_text)
 
 	fail_continue_icon = CURRENCY_ICON.new()
-	fail_continue_icon.kind = "diamond"
-	fail_continue_icon.texture = _load_icon("diamond")
+	fail_continue_icon.set("kind", "diamonds")
 	continue_row.add_child(fail_continue_icon)
 	fail_continue_icon.custom_minimum_size = Vector2(26.0, 26.0)
 
@@ -1562,8 +1561,9 @@ func _build_currency_bar() -> void:
 	$HUD.add_child(bar)
 
 	var diamond_icon := CURRENCY_ICON.new()
-	diamond_icon.kind = "diamond"
-	diamond_icon.texture = _load_icon("diamond")
+	diamond_icon.set("kind", "diamonds")
+	diamond_icon.custom_minimum_size = Vector2(30.0, 30.0)
+	diamond_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bar.add_child(diamond_icon)
 
 	diamonds_label = _make_count_label(str(diamonds), Color("e8ddff"))
@@ -1572,8 +1572,9 @@ func _build_currency_bar() -> void:
 	bar.add_child(_make_plus_button("diamonds"))
 
 	var coin_icon := CURRENCY_ICON.new()
-	coin_icon.kind = "coin"
-	coin_icon.texture = _load_icon("coin")
+	coin_icon.set("kind", "coins")
+	coin_icon.custom_minimum_size = Vector2(30.0, 30.0)
+	coin_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bar.add_child(coin_icon)
 
 	coins_label = _make_count_label(str(coins), Color("ffd166"))
@@ -1582,8 +1583,9 @@ func _build_currency_bar() -> void:
 	bar.add_child(_make_plus_button("coins"))
 
 	var energy_icon := CURRENCY_ICON.new()
-	energy_icon.kind = "energy"
-	energy_icon.texture = _load_icon("energy")
+	energy_icon.set("kind", "energy")
+	energy_icon.custom_minimum_size = Vector2(30.0, 30.0)
+	energy_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bar.add_child(energy_icon)
 
 	energy_label = _make_count_label("", Color("9fe8ff"))
@@ -1681,62 +1683,18 @@ func _update_coins_label() -> void:
 
 
 class HintIcon extends Control:
-	var texture: Texture2D
+	const PRIZE := preload("res://prize_icon.gd")
 	var count := 0
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		var font := ThemeDB.fallback_font
-		var cx := size.x * 0.5
-		var cy := 30.0
+		PRIZE.draw_prize(self, "hints", Vector2(size.x * 0.5, 34.0), 52.0)
 
-		if texture != null:
-			draw_texture_rect(
-				texture,
-				Rect2(Vector2(cx - 22.0, 8.0), Vector2(44.0, 44.0)),
-				false
-			)
-		else:
-			var line := Color(0.94, 0.96, 1.0)
-			var w := 2.4
-
-			# лучи
-			for angle in [-2.6, -2.1, -1.57, -1.05, -0.5]:
-				var dir := Vector2(cos(angle), sin(angle))
-				draw_line(
-					Vector2(cx, cy) + dir * 17.5,
-					Vector2(cx, cy) + dir * 21.5,
-					line,
-					w,
-					true
-				)
-
-			# колба: окружность с вырезом снизу, где начинается шейка
-			draw_arc(
-				Vector2(cx, cy),
-				13.0,
-				deg_to_rad(112.0),
-				deg_to_rad(428.0),
-				40,
-				line,
-				w,
-				true
-			)
-
-			# шейка
-			draw_line(Vector2(cx - 5.0, cy + 12.0), Vector2(cx - 5.0, cy + 19.0), line, w, true)
-			draw_line(Vector2(cx + 5.0, cy + 12.0), Vector2(cx + 5.0, cy + 19.0), line, w, true)
-
-			# цоколь
-			draw_line(Vector2(cx - 7.0, cy + 19.0), Vector2(cx + 7.0, cy + 19.0), line, w, true)
-			draw_line(Vector2(cx - 7.0, cy + 23.5), Vector2(cx + 7.0, cy + 23.5), line, w, true)
-			draw_line(Vector2(cx - 4.0, cy + 28.0), Vector2(cx + 4.0, cy + 28.0), line, w, true)
-
-		# Остаток подсказок под лампочкой.
+		# Остаток подсказок под значком.
 		draw_string(
-			font,
+			ThemeDB.fallback_font,
 			Vector2(0.0, size.y - 12.0),
 			str(count),
 			HORIZONTAL_ALIGNMENT_CENTER,
@@ -1782,7 +1740,6 @@ func _build_hint_button() -> void:
 	$HUD.add_child(hint_button)
 
 	var icon := HintIcon.new()
-	icon.texture = _load_icon("hint")
 	hint_button.add_child(icon)
 	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hint_icon = icon
