@@ -62,6 +62,7 @@ var drag_pos := Vector2.ZERO
 var last_drag_pos := Vector2.ZERO
 var error_flash := 0.0
 var mistakes := 0
+var prev_energy := -1
 var transitioning := false
 
 # Анимации: буквы летят из кружков в ячейки, ячейка «ждёт» свою букву.
@@ -195,6 +196,7 @@ func _ready() -> void:
 
 	Energy.changed.connect(_refresh_energy_label)
 	_refresh_energy_label()
+	prev_energy = Energy.energy
 
 	if start_map:
 		_open_map()
@@ -998,6 +1000,15 @@ func _process(delta: float) -> void:
 
 	if animating:
 		queue_redraw()
+
+	var current_energy := Energy.energy
+	if (
+		prev_energy >= 0
+		and prev_energy < Energy.MAX_ENERGY
+		and current_energy >= Energy.MAX_ENERGY
+	):
+		_show_toast("Энергия полностью восстановлена")
+	prev_energy = current_energy
 
 
 func _unhandled_input(event: InputEvent) -> void:

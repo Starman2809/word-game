@@ -28,6 +28,12 @@ var energy_label: Label
 var energy_timer_label: Label
 var bg_rect: TextureRect
 var wheel_button_icon: Control
+var notification_panel: PanelContainer
+var notification_label: Label
+var notification_icon: Control
+var notification_tween: Tween
+var prev_energy := -1
+var wheel_available_prev := false
 var shop_open := false
 var energy_tick := 0.0
 
@@ -41,8 +47,16 @@ func _ready() -> void:
 	_build_currency_bar()
 	_build_ui()
 	_build_wheel_button()
+	_build_notifications()
 	Energy.changed.connect(_refresh_energy)
 	_refresh_energy()
+
+	prev_energy = Energy.energy
+	wheel_available_prev = _wheel_available()
+	var today := Time.get_date_string_from_system()
+	if wheel_available_prev and _load_notice_date() != today:
+		_save_notice_date(today)
+		_notify("Колесо фортуны доступно", "wheel")
 
 
 func _process(delta: float) -> void:
@@ -50,6 +64,100 @@ func _process(delta: float) -> void:
 	if energy_tick >= 0.5:
 		energy_tick = 0.0
 		_update_energy_timer()
+		_check_notifications()
+
+
+func _check_notifications() -> void:
+	var current := Energy.energy
+	if prev_energy >= 0 and prev_energy < Energy.MAX_ENERGY and current >= Energy.MAX_ENERGY:
+		_notify("Энергия полностью восстановлена", "energy")
+	prev_energy = current
+
+	var available := _wheel_available()
+	if available and not wheel_available_prev:
+		var today := Time.get_date_string_from_system()
+		if _load_notice_date() != today:
+			_save_notice_date(today)
+			_notify("Колесо фортуны доступно", "wheel")
+	wheel_available_prev = available
+
+
+func _wheel_available() -> bool:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK:
+		return true
+	return str(cfg.get_value("game", "wheel_date", "")) != Time.get_date_string_from_system()
+
+
+func _load_notice_date() -> String:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK:
+		return ""
+	return str(cfg.get_value("game", "wheel_notice_date", ""))
+
+
+func _save_notice_date(value: String) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)
+	cfg.set_value("game", "wheel_notice_date", value)
+	cfg.save(SAVE_PATH)
+
+
+func _build_notifications() -> void:
+	notification_panel = PanelContainer.new()
+	notification_panel.visible = false
+	notification_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.05, 0.07, 0.12, 0.95)
+	style.border_color = Color("ffd166")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(18)
+	notification_panel.add_theme_stylebox_override("panel", style)
+	add_child(notification_panel)
+	notification_panel.anchor_left = 0.5
+	notification_panel.anchor_right = 0.5
+	notification_panel.offset_left = -235.0
+	notification_panel.offset_right = 235.0
+	notification_panel.offset_top = 104.0
+	notification_panel.offset_bottom = 154.0
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 14)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_right", 14)
+	margin.add_theme_constant_override("margin_bottom", 8)
+	notification_panel.add_child(margin)
+
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	margin.add_child(row)
+
+	notification_icon = PRIZE_ICON.new()
+	notification_icon.custom_minimum_size = Vector2(26.0, 26.0)
+	row.add_child(notification_icon)
+
+	notification_label = Label.new()
+	notification_label.add_theme_font_size_override("font_size", 21)
+	notification_label.add_theme_color_override("font_color", Color("ffffff"))
+	row.add_child(notification_label)
+
+
+func _notify(text: String, kind: String) -> void:
+	if notification_panel == null:
+		return
+	if notification_tween != null and notification_tween.is_valid():
+		notification_tween.kill()
+	notification_label.text = text
+	notification_icon.set("kind", kind)
+	notification_icon.queue_redraw()
+	notification_panel.visible = true
+	notification_panel.modulate.a = 0.0
+	notification_tween = create_tween()
+	notification_tween.tween_property(notification_panel, "modulate:a", 1.0, 0.22)
+	notification_tween.tween_interval(2.6)
+	notification_tween.tween_property(notification_panel, "modulate:a", 0.0, 0.45)
+	notification_tween.tween_callback(func() -> void: notification_panel.visible = false)
 
 
 func _refresh_energy() -> void:

@@ -257,6 +257,8 @@ func _reset_progress() -> void:
 	cfg.set_value("game", "letter_skin", "classic")
 	if cfg.has_section_key("game", "wheel_date"):
 		cfg.erase_section_key("game", "wheel_date")
+	if cfg.has_section_key("game", "wheel_notice_date"):
+		cfg.erase_section_key("game", "wheel_notice_date")
 	if cfg.has_section_key("game", "font_skin"):
 		cfg.erase_section_key("game", "font_skin")
 	cfg.save(SAVE_PATH)
