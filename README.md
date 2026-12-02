@@ -55,6 +55,7 @@
 - `python tools/find_missing_words.py --freq ru_50k.txt` — слова, которые можно собрать из букв уровня, но их нет в игре.
 - `python tools/add_missing_words.py [--apply]` — подбор позиций и добавление пропущенных слов в сетки.
 - `python tools/check_overlaps.py` — ищет склеенные слова на одной линии.
+- `python tools/check_extensions.py` — ищет ложные продолжения слов чужой буквой.
 - `python tools/check_parallel.py` — ищет параллельные слова в соседних линиях (визуальные блоки).
 - `python tools/fix_parallel_words.py [--apply]` — переставляет слова, образующие такие блоки.
 - `python tools/check_reverses.py` — ищет пары слов-перевёртышей.
