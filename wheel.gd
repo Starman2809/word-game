@@ -221,6 +221,7 @@ class Wheel extends Control:
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pivot_offset = size * 0.5
 
 	func _draw() -> void:
 		var center := size * 0.5
