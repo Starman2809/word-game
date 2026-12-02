@@ -15,8 +15,13 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Собери слова"
-run/main_scene="res://game.tscn"
+run/main_scene="res://menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
+
+[autoload]
+
+Audio="*res://audio.gd"
+Energy="*res://energy.gd"
 
 [display]
 
