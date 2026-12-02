@@ -194,6 +194,7 @@ func _spin() -> void:
 	cfg.load(SAVE_PATH)
 	cfg.set_value("game", "wheel_date", Time.get_date_string_from_system())
 	cfg.save(SAVE_PATH)
+	Notifications.refresh_wheel()
 
 	var index := -1
 	var blocked := _blocked_indices()

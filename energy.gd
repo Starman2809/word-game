@@ -44,6 +44,16 @@ func seconds_to_next() -> int:
 	return maxi(0, refill_at - int(Time.get_unix_time_from_system()))
 
 
+func seconds_to_full() -> int:
+	_apply_regen()
+	if energy >= MAX_ENERGY:
+		return 0
+	var now := int(Time.get_unix_time_from_system())
+	return maxi(
+		0, (MAX_ENERGY - energy - 1) * REFILL_SECONDS + (refill_at - now)
+	)
+
+
 func wait_text() -> String:
 	var seconds := seconds_to_next()
 	if seconds <= 0:
