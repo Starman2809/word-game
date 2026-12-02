@@ -6,6 +6,7 @@
 
 # Подпись Android
 *.keystore
+*.idsig
 
 # Python (генераторы контента)
 __pycache__/
