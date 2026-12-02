@@ -2,6 +2,10 @@
 .godot/
 /android/
 /export/
+/build/
+
+# Подпись Android
+*.keystore
 
 # Python (генераторы контента)
 __pycache__/
