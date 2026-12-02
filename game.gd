@@ -5,6 +5,7 @@ extends Node2D
 const LEVELS := preload("res://levels.gd")
 const CURRENCY_ICON := preload("res://currency_icon.gd")
 const HINTS := preload("res://hint_costs.gd")
+const SKINS := preload("res://skins.gd")
 
 ## Ставится из главного меню, чтобы сразу открыть карту уровней.
 static var open_map_on_ready := false
@@ -35,6 +36,7 @@ var grid_cells := {}
 var filled := {}
 
 var bg_texture: Texture2D
+var bg_is_gradient := false
 var fallback_bg: GradientTexture2D
 var top_fade: GradientTexture2D
 var map_open := false
@@ -128,7 +130,7 @@ func _ready() -> void:
 			return
 		level_paid = true
 
-	font = ThemeDB.fallback_font
+	font = SKINS.font_for(SKINS.load_selection()["font"])
 
 	cell_style = StyleBoxFlat.new()
 	cell_style.bg_color = CELL_BG
@@ -189,11 +191,9 @@ func _go_to_menu_for_energy() -> void:
 
 
 func _load_background() -> void:
-	for file_name in ["bg.png", "bg.jpg", "bg.jpeg", "bg.webp"]:
-		var path: String = "res://assets/" + str(file_name)
-		if ResourceLoader.exists(path):
-			bg_texture = load(path)
-			return
+	var selection := SKINS.load_selection()
+	bg_is_gradient = SKINS.is_gradient(selection["bg"])
+	bg_texture = SKINS.make_background(selection["bg"])
 
 
 func _style_next_button() -> void:
@@ -821,11 +821,14 @@ func _draw() -> void:
 	var view := get_viewport_rect().size
 
 	if bg_texture != null:
-		# Фон заполняет экран с сохранением пропорций (обрезка по краям).
-		var tex_size := bg_texture.get_size()
-		var scale := maxf(view.x / tex_size.x, view.y / tex_size.y)
-		var draw_size := tex_size * scale
-		draw_texture_rect(bg_texture, Rect2((view - draw_size) * 0.5, draw_size), false)
+		if bg_is_gradient:
+			draw_texture_rect(bg_texture, Rect2(Vector2.ZERO, view), false)
+		else:
+			# Фото заполняет экран с сохранением пропорций (обрезка по краям).
+			var tex_size := bg_texture.get_size()
+			var scale := maxf(view.x / tex_size.x, view.y / tex_size.y)
+			var draw_size := tex_size * scale
+			draw_texture_rect(bg_texture, Rect2((view - draw_size) * 0.5, draw_size), false)
 		draw_rect(Rect2(Vector2.ZERO, view), Color(0.03, 0.04, 0.08, 0.4))
 
 		# Затемнение сверху, чтобы «Уровень» и «Меню» читались на любой картинке.

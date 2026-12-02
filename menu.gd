@@ -4,6 +4,7 @@ extends Control
 const LEVELS := preload("res://levels.gd")
 const GAME_SCRIPT := preload("res://game.gd")
 const CURRENCY_ICON := preload("res://currency_icon.gd")
+const SKINS := preload("res://skins.gd")
 
 const GAME_SCENE := "res://game.tscn"
 const SAVE_PATH := "user://progress.cfg"
@@ -24,6 +25,7 @@ var diamonds_label: Label
 var coins_label: Label
 var energy_label: Label
 var energy_timer_label: Label
+var bg_rect: TextureRect
 var shop_open := false
 var energy_tick := 0.0
 
@@ -77,34 +79,38 @@ func _load_progress() -> void:
 
 
 func _build_background() -> void:
-	var texture: Texture2D = null
-	for file_name in ["bg.png", "bg.jpg", "bg.jpeg", "bg.webp"]:
-		var path := "res://assets/" + str(file_name)
-		if ResourceLoader.exists(path):
-			texture = load(path)
-			break
+	var selection := SKINS.load_selection()
+	bg_rect = TextureRect.new()
+	bg_rect.texture = SKINS.make_background(selection["bg"])
+	bg_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg_rect)
+	bg_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_apply_bg_stretch(selection["bg"])
 
-	if texture != null:
-		var bg := TextureRect.new()
-		bg.texture = texture
-		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(bg)
-		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	else:
-		var bg := ColorRect.new()
-		bg.color = BG_COLOR
-		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(bg)
-		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	# Затемнение, чтобы текст читался на фотографии.
+	# Затемнение, чтобы текст читался на фоне.
 	var dim := ColorRect.new()
 	dim.color = Color(0.03, 0.04, 0.08, 0.55)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func _apply_bg_stretch(bg_id: String) -> void:
+	if bg_rect == null:
+		return
+	bg_rect.stretch_mode = (
+		TextureRect.STRETCH_SCALE
+		if SKINS.is_gradient(bg_id)
+		else TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	)
+
+
+func _apply_skins() -> void:
+	var selection := SKINS.load_selection()
+	if bg_rect != null:
+		bg_rect.texture = SKINS.make_background(selection["bg"])
+		_apply_bg_stretch(selection["bg"])
 
 
 func _build_ui() -> void:
@@ -148,6 +154,10 @@ func _build_ui() -> void:
 	var levels_button := _make_secondary_button("Выбрать уровень")
 	levels_button.pressed.connect(_open_levels)
 	box.add_child(levels_button)
+
+	var collection_button := _make_secondary_button("Коллекция")
+	collection_button.pressed.connect(_open_collection)
+	box.add_child(collection_button)
 
 	var settings_button := _make_secondary_button("Настройки")
 	settings_button.pressed.connect(_open_settings)
@@ -310,9 +320,18 @@ func _open_settings() -> void:
 	add_child(settings)
 
 
+func _open_collection() -> void:
+	if has_node("Collection"):
+		return
+	var collection: Control = load("res://collection.tscn").instantiate()
+	collection.changed.connect(_apply_skins)
+	add_child(collection)
+
+
 func _on_settings_closed() -> void:
 	_load_progress()
 	_refresh_labels()
+	_apply_skins()
 
 
 func _make_button(text_value: String) -> Button:
