@@ -3,7 +3,7 @@ extends Control
 
 const LEVELS := preload("res://levels.gd")
 const GAME_SCRIPT := preload("res://game.gd")
-const CURRENCY_ICON := preload("res://prize_icon.gd")
+const CURRENCY_ICON := preload("res://currency_icon.gd")
 const SKINS := preload("res://skins.gd")
 const PRIZE_ICON := preload("res://prize_icon.gd")
 
@@ -200,9 +200,8 @@ func _build_currency_bar() -> void:
 	add_child(bar)
 
 	var diamond_icon := CURRENCY_ICON.new()
-	diamond_icon.set("kind", "diamonds")
-	diamond_icon.custom_minimum_size = Vector2(30.0, 30.0)
-	diamond_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	diamond_icon.kind = "diamond"
+	diamond_icon.texture = _load_icon("diamond")
 	bar.add_child(diamond_icon)
 
 	diamonds_label = _make_count_label(str(diamonds), Color("e8ddff"))
@@ -216,9 +215,8 @@ func _build_currency_bar() -> void:
 	bar.add_child(gap)
 
 	var coin_icon := CURRENCY_ICON.new()
-	coin_icon.set("kind", "coins")
-	coin_icon.custom_minimum_size = Vector2(30.0, 30.0)
-	coin_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	coin_icon.kind = "coin"
+	coin_icon.texture = _load_icon("coin")
 	bar.add_child(coin_icon)
 
 	coins_label = _make_count_label(str(coins), Color("ffd166"))
@@ -232,9 +230,8 @@ func _build_currency_bar() -> void:
 	bar.add_child(energy_gap)
 
 	var energy_icon := CURRENCY_ICON.new()
-	energy_icon.set("kind", "energy")
-	energy_icon.custom_minimum_size = Vector2(30.0, 30.0)
-	energy_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	energy_icon.kind = "energy"
+	energy_icon.texture = _load_icon("energy")
 	bar.add_child(energy_icon)
 
 	energy_label = _make_count_label("", Color("9fe8ff"))
@@ -298,6 +295,14 @@ func _on_shop_closed() -> void:
 func _on_shop_purchased(_kind: String, _amount: int) -> void:
 	_load_progress()
 	_refresh_labels()
+
+
+func _load_icon(icon_name: String) -> Texture2D:
+	for ext in ["png", "webp", "jpg"]:
+		var path := "res://assets/%s.%s" % [icon_name, ext]
+		if ResourceLoader.exists(path):
+			return load(path)
+	return null
 
 
 func _make_count_label(text_value: String, color: Color) -> Label:

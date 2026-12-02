@@ -6,7 +6,7 @@ signal closed
 signal purchased(kind: String, amount: int)
 
 const SAVE_PATH := "user://progress.cfg"
-const CURRENCY_ICON := preload("res://prize_icon.gd")
+const CURRENCY_ICON := preload("res://currency_icon.gd")
 
 const ACCENT := Color("396fd0")
 const ACCENT_HOVER := Color("4a82ea")
@@ -118,10 +118,10 @@ func _build() -> void:
 		PACKS["diamonds"], "diamonds", DIAMOND_COLOR, DIAMOND_HOVER, 62
 	)
 	pages["energy"] = _build_offer_page(
-		"Энергия", "diamonds", ENERGY_PACKS, ENERGY_COLOR, ENERGY_HOVER, "_buy_energy"
+		"Энергия", "diamond", ENERGY_PACKS, ENERGY_COLOR, ENERGY_HOVER, "_buy_energy"
 	)
 	pages["hints"] = _build_offer_page(
-		"Подсказки", "diamonds", HINT_PACKS, HINT_COLOR, HINT_HOVER, "_buy_hints"
+		"Подсказки", "diamond", HINT_PACKS, HINT_COLOR, HINT_HOVER, "_buy_hints"
 	)
 	for key in pages:
 		content.add_child(pages[key])
@@ -185,7 +185,8 @@ func _build_offer_page(
 	caption_label.add_theme_color_override("font_color", Color("e8eeff"))
 
 	var icon := CURRENCY_ICON.new()
-	icon.set("kind", price_icon)
+	icon.kind = price_icon
+	icon.texture = _load_icon(price_icon)
 	header.add_child(icon)
 	icon.custom_minimum_size = Vector2(36.0, 36.0)
 	header.add_child(caption_label)
@@ -226,10 +227,12 @@ func _decorate_pack_button(button: Button, amount: int, cost: int, price_icon: S
 	amount_label.add_theme_color_override("font_color", Color("ffffff"))
 	row.add_child(amount_label)
 
-	var icon := CURRENCY_ICON.new()
-	icon.set("kind", price_icon)
+	var icon := TextureRect.new()
+	icon.texture = _small_icon(price_icon, 28)
 	icon.custom_minimum_size = Vector2(28.0, 28.0)
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(icon)
 
 	var cost_label := Label.new()
@@ -336,6 +339,26 @@ func _flat_box_border(bg: Color, border: Color) -> StyleBoxFlat:
 	box.set_border_width_all(2)
 	box.set_corner_radius_all(14)
 	return box
+
+
+func _load_icon(icon_name: String) -> Texture2D:
+	for ext in ["png", "webp", "jpg"]:
+		var path := "res://assets/%s.%s" % [icon_name, ext]
+		if ResourceLoader.exists(path):
+			return load(path)
+	return null
+
+
+func _small_icon(icon_name: String, size: int) -> Texture2D:
+	var texture := _load_icon(icon_name)
+	if texture == null:
+		return null
+	var image := texture.get_image()
+	if image == null:
+		return texture
+	image = image.duplicate()
+	image.resize(size, size, Image.INTERPOLATE_BILINEAR)
+	return ImageTexture.create_from_image(image)
 
 
 func _purchase(kind: String, amount: int) -> void:
