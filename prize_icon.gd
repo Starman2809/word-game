@@ -1,6 +1,9 @@
 extends Control
 ## Значок приза: монета, алмаз, подсказка, энергия или колесо.
 
+const COIN_TEXTURE := preload("res://assets/coin.png")
+const DIAMOND_TEXTURE := preload("res://assets/diamond.png")
+
 var kind := "coins"
 var amount := 0
 var badge := false
@@ -20,43 +23,32 @@ func _draw() -> void:
 static func draw_prize(canvas: CanvasItem, prize_kind: String, pos: Vector2, s: float) -> void:
 	match prize_kind:
 		"coins":
-			var r := s * 0.5
-			canvas.draw_circle(pos, r, Color("a86f0d"))
-			canvas.draw_circle(pos, r * 0.85, Color("f0b429"))
-			canvas.draw_circle(pos, r * 0.66, Color("ffd75e"))
-			canvas.draw_arc(pos, r * 0.9, 0.0, TAU, 24, Color("c98d18"), maxf(1.0, s * 0.08), true)
+			canvas.draw_texture_rect(
+				COIN_TEXTURE, Rect2(pos - Vector2(s, s) * 0.5, Vector2(s, s)), false
+			)
 		"diamonds":
-			var top_left := pos + Vector2(-s * 0.44, s * 0.02)
-			var top_mid_left := pos + Vector2(-s * 0.10, -s * 0.46)
-			var top_mid_right := pos + Vector2(s * 0.10, -s * 0.46)
-			var top_right := pos + Vector2(s * 0.44, s * 0.02)
-			canvas.draw_colored_polygon(
-				PackedVector2Array([top_left, top_mid_left, top_mid_right, top_right, pos + Vector2(0.0, s * 0.5)]),
-				Color("8e44ff")
-			)
-			canvas.draw_colored_polygon(
-				PackedVector2Array([top_left, top_mid_left, pos + Vector2(0.0, s * 0.5)]),
-				Color("6a1fd0")
-			)
-			canvas.draw_colored_polygon(
-				PackedVector2Array([top_right, top_mid_right, pos + Vector2(0.0, s * 0.5)]),
-				Color("b06cff")
+			canvas.draw_texture_rect(
+				DIAMOND_TEXTURE, Rect2(pos - Vector2(s, s) * 0.5, Vector2(s, s)), false
 			)
 		"energy":
 			var bolt := PackedVector2Array([
-				pos + Vector2(s * 0.16, -s * 0.48),
-				pos + Vector2(-s * 0.30, s * 0.06),
-				pos + Vector2(-s * 0.02, s * 0.06),
-				pos + Vector2(-s * 0.10, s * 0.48),
-				pos + Vector2(s * 0.34, -s * 0.06),
-				pos + Vector2(s * 0.06, -s * 0.06),
+				pos + Vector2(0.58 - 0.5, 0.06 - 0.5) * s,
+				pos + Vector2(0.24 - 0.5, 0.56 - 0.5) * s,
+				pos + Vector2(0.45 - 0.5, 0.56 - 0.5) * s,
+				pos + Vector2(0.36 - 0.5, 0.94 - 0.5) * s,
+				pos + Vector2(0.78 - 0.5, 0.44 - 0.5) * s,
+				pos + Vector2(0.56 - 0.5, 0.44 - 0.5) * s,
 			])
 			canvas.draw_colored_polygon(bolt, Color("7ee7ff"))
-			canvas.draw_polyline(
-				PackedVector2Array([bolt[0], bolt[1], bolt[2], bolt[3], bolt[4], bolt[5], bolt[0]]),
-				Color("2b8aa8"),
-				maxf(1.0, s * 0.07)
-			)
+			var inner := PackedVector2Array([
+				pos + Vector2(0.55 - 0.5, 0.18 - 0.5) * s,
+				pos + Vector2(0.33 - 0.5, 0.54 - 0.5) * s,
+				pos + Vector2(0.49 - 0.5, 0.54 - 0.5) * s,
+				pos + Vector2(0.42 - 0.5, 0.82 - 0.5) * s,
+				pos + Vector2(0.68 - 0.5, 0.46 - 0.5) * s,
+				pos + Vector2(0.53 - 0.5, 0.46 - 0.5) * s,
+			])
+			canvas.draw_colored_polygon(inner, Color("d8f6ff"))
 		"hints":
 			var line := Color("ffe8a8")
 			var w := maxf(1.5, s * 0.09)
