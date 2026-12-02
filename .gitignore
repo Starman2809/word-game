@@ -1,0 +1,12 @@
+# Godot 4
+.godot/
+/android/
+/export/
+
+# Python (генераторы контента)
+__pycache__/
+*.pyc
+
+# OS / editors
+Thumbs.db
+.DS_Store
