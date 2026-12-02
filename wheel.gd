@@ -46,6 +46,16 @@ func _load_spin_available() -> bool:
 	return str(cfg.get_value("game", "wheel_date", "")) != Time.get_date_string_from_system()
 
 
+func _blocked_indices() -> Array:
+	var blocked: Array = []
+	for i in SEGMENTS.size():
+		var prize: Dictionary = SEGMENTS[i]
+		if String(prize["type"]) == "energy":
+			if Energy.energy + int(prize["amount"]) > Energy.MAX_ENERGY:
+				blocked.append(i)
+	return blocked
+
+
 func _build() -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0.02, 0.03, 0.06, 0.92)
@@ -94,6 +104,7 @@ func _build() -> void:
 
 	wheel = Wheel.new()
 	wheel.segments = SEGMENTS
+	wheel.blocked_indices = _blocked_indices()
 	wheel.size = Vector2(320.0, 320.0)
 	wheel.position = Vector2(0.0, 16.0)
 	holder.add_child(wheel)
@@ -184,7 +195,21 @@ func _spin() -> void:
 	cfg.set_value("game", "wheel_date", Time.get_date_string_from_system())
 	cfg.save(SAVE_PATH)
 
-	var index := randi() % SEGMENTS.size()
+	var index := -1
+	var blocked := _blocked_indices()
+	wheel.set("blocked_indices", blocked)
+	wheel.queue_redraw()
+	var eligible: Array = []
+	for i in SEGMENTS.size():
+		if not blocked.has(i):
+			eligible.append(i)
+	if eligible.is_empty():
+		spinning = false
+		can_spin = true
+		spin_button.disabled = false
+		spin_button.text = "Крутить"
+		return
+	index = eligible[randi() % eligible.size()]
 	var step := TAU / float(SEGMENTS.size())
 	var middle := (float(index) + 0.5) * step
 	var target := -PI * 0.5 - middle + TAU * 4.0
@@ -235,6 +260,7 @@ func _close() -> void:
 
 class Wheel extends Control:
 	var segments: Array = []
+	var blocked_indices: Array = []
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -252,7 +278,10 @@ class Wheel extends Control:
 			for k in 9:
 				var angle := start + (finish - start) * float(k) / 8.0
 				points.append(center + Vector2(cos(angle), sin(angle)) * radius)
-			draw_colored_polygon(points, segments[i]["color"])
+			var sector_color: Color = segments[i]["color"]
+			if blocked_indices.has(i):
+				sector_color = sector_color.darkened(0.55)
+			draw_colored_polygon(points, sector_color)
 			draw_line(
 				center,
 				center + Vector2(cos(start), sin(start)) * radius,
