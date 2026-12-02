@@ -155,6 +155,10 @@ func _build_ui() -> void:
 	levels_button.pressed.connect(_open_levels)
 	box.add_child(levels_button)
 
+	var wheel_button := _make_secondary_button("Колесо фортуны")
+	wheel_button.pressed.connect(_open_wheel)
+	box.add_child(wheel_button)
+
 	var collection_button := _make_secondary_button("Коллекция")
 	collection_button.pressed.connect(_open_collection)
 	box.add_child(collection_button)
@@ -326,6 +330,27 @@ func _open_collection() -> void:
 	var collection: Control = load("res://collection.tscn").instantiate()
 	collection.changed.connect(_apply_skins)
 	add_child(collection)
+
+
+func _open_wheel() -> void:
+	if has_node("Wheel"):
+		return
+	var wheel: Control = load("res://wheel.tscn").instantiate()
+	wheel.prize_won.connect(_on_wheel_prize)
+	wheel.closed.connect(_on_wheel_closed)
+	add_child(wheel)
+
+
+func _on_wheel_prize(_text: String) -> void:
+	_load_progress()
+	_refresh_labels()
+	_refresh_energy()
+
+
+func _on_wheel_closed() -> void:
+	_load_progress()
+	_refresh_labels()
+	_refresh_energy()
 
 
 func _on_settings_closed() -> void:
