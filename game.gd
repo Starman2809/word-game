@@ -2056,7 +2056,7 @@ func _build_map() -> void:
 	map_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.03, 0.06, 0.94)
+	dim.color = Color(0.02, 0.03, 0.06, 1.0)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	map_root.add_child(dim)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
