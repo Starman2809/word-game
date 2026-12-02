@@ -1447,7 +1447,7 @@ func _pulse_coins_label() -> void:
 
 func _on_next_pressed() -> void:
 	if not Energy.spend(1):
-		_show_toast("Нет энергии — " + Energy.wait_text())
+		_open_shop("energy", true, "Энергия закончилась — докупите")
 		return
 	level_paid = true
 	var next_i := level_index + 1
@@ -1604,8 +1604,10 @@ func _make_plus_button(section := "coins") -> Button:
 	return button
 
 
-func _open_shop(section := "coins") -> void:
-	if shop_open or win_panel.visible or fail_panel.visible or game_menu_open or ad_open or map_open:
+func _open_shop(section := "coins", allow_over_win := false, status_text := "") -> void:
+	if shop_open or fail_panel.visible or game_menu_open or ad_open or map_open:
+		return
+	if win_panel.visible and not allow_over_win:
 		return
 	shop_open = true
 	var shop: Control = load("res://shop.tscn").instantiate()
@@ -1613,6 +1615,8 @@ func _open_shop(section := "coins") -> void:
 	shop.closed.connect(_on_shop_closed)
 	shop.purchased.connect(_on_shop_purchased)
 	$HUD.add_child(shop)
+	if status_text != "" and shop.has_method("set_status"):
+		shop.set_status(status_text)
 
 
 func _on_shop_closed() -> void:

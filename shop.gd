@@ -253,6 +253,13 @@ func _show_section(section: String) -> void:
 		_style_tab(tab_buttons[key], key == section)
 	if status_label != null:
 		status_label.text = ""
+		status_label.add_theme_color_override("font_color", Color("9fd7a0"))
+
+
+func set_status(text_value: String) -> void:
+	if status_label != null:
+		status_label.text = text_value
+		status_label.add_theme_color_override("font_color", Color("ffb3ba"))
 
 
 func _style_tab(tab: Button, active: bool) -> void:
