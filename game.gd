@@ -276,7 +276,7 @@ func _build_win_reward_label() -> void:
 func _build_win_chest() -> void:
 	var box: VBoxContainer = $HUD/Win/Center/Panel/Margin/Box
 	chest_holder = Control.new()
-	chest_holder.custom_minimum_size = Vector2(170.0, 150.0)
+	chest_holder.custom_minimum_size = Vector2(300.0, 150.0)
 	chest_holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(chest_holder)
 	box.move_child(chest_holder, 2)
@@ -284,7 +284,7 @@ func _build_win_chest() -> void:
 	chest_button = Button.new()
 	chest_button.text = ""
 	chest_button.custom_minimum_size = Vector2(140.0, 110.0)
-	chest_button.position = Vector2(15.0, 0.0)
+	chest_button.position = Vector2(80.0, 0.0)
 	chest_button.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	chest_button.add_theme_stylebox_override("hover", StyleBoxEmpty.new())
 	chest_button.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
@@ -305,7 +305,7 @@ func _build_win_chest() -> void:
 	chest_hint.add_theme_constant_override("outline_size", 5)
 	chest_hint.offset_left = 0.0
 	chest_hint.offset_top = 112.0
-	chest_hint.offset_right = 170.0
+	chest_hint.offset_right = 300.0
 	chest_hint.offset_bottom = 140.0
 	chest_holder.add_child(chest_hint)
 
@@ -1280,9 +1280,9 @@ func _prepare_chest() -> void:
 	if win_menu_button != null:
 		win_menu_button.visible = false
 
-	chest_button.position = Vector2(15.0, -150.0)
+	chest_button.position = Vector2(80.0, -150.0)
 	var tween := create_tween()
-	tween.tween_property(chest_button, "position", Vector2(15.0, 0.0), 0.6).set_trans(
+	tween.tween_property(chest_button, "position", Vector2(80.0, 0.0), 0.6).set_trans(
 		Tween.TRANS_BOUNCE
 	).set_ease(Tween.EASE_OUT)
 

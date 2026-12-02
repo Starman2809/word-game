@@ -66,6 +66,7 @@ theme_override_constants/margin_right = 40
 theme_override_constants/margin_bottom = 32
 
 [node name="Box" type="VBoxContainer" parent="HUD/Win/Center/Panel/Margin"]
+custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
 theme_override_constants/separation = 20
 
