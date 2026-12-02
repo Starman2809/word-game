@@ -5,26 +5,28 @@ signal closed
 signal prize_won(text: String)
 
 const SAVE_PATH := "user://progress.cfg"
+const PRIZE_ICON := preload("res://prize_icon.gd")
 
 const ACCENT := Color("396fd0")
 const ACCENT_HOVER := Color("4a82ea")
 const ACCENT_PRESSED := Color("2d5cb0")
 
 const SEGMENTS := [
-	{"label": "+50 монет", "type": "coins", "amount": 50, "color": Color("2d5cb0")},
-	{"label": "+10 алмазов", "type": "diamonds", "amount": 10, "color": Color("5b2b9e")},
-	{"label": "+1 подсказка", "type": "hints", "amount": 1, "color": Color("1f6f8b")},
-	{"label": "+1 энергия", "type": "energy", "amount": 1, "color": Color("2b7a4b")},
-	{"label": "+100 монет", "type": "coins", "amount": 100, "color": Color("8a5f14")},
-	{"label": "+3 подсказки", "type": "hints", "amount": 3, "color": Color("7138bd")},
-	{"label": "+5 алмазов", "type": "diamonds", "amount": 5, "color": Color("3f5f9e")},
-	{"label": "+2 энергии", "type": "energy", "amount": 2, "color": Color("9a7218")},
+	{"type": "coins", "amount": 50, "color": Color("2d5cb0")},
+	{"type": "diamonds", "amount": 10, "color": Color("5b2b9e")},
+	{"type": "hints", "amount": 1, "color": Color("1f6f8b")},
+	{"type": "energy", "amount": 1, "color": Color("2b7a4b")},
+	{"type": "coins", "amount": 100, "color": Color("8a5f14")},
+	{"type": "hints", "amount": 3, "color": Color("7138bd")},
+	{"type": "diamonds", "amount": 5, "color": Color("3f5f9e")},
+	{"type": "energy", "amount": 2, "color": Color("9a7218")},
 ]
 
 var wheel: Control
 var pointer: Control
 var spin_button: Button
 var result_label: Label
+var result_icon: Control
 var status_label: Label
 var can_spin := true
 var spinning := false
@@ -104,9 +106,20 @@ func _build() -> void:
 	result_label = Label.new()
 	result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	result_label.custom_minimum_size = Vector2(0.0, 30.0)
-	result_label.add_theme_font_size_override("font_size", 24)
+	result_label.add_theme_font_size_override("font_size", 26)
 	result_label.add_theme_color_override("font_color", Color("ffd166"))
-	box.add_child(result_label)
+
+	var result_row := HBoxContainer.new()
+	result_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	result_row.add_theme_constant_override("separation", 8)
+	result_row.custom_minimum_size = Vector2(0.0, 32.0)
+	box.add_child(result_row)
+
+	result_icon = PRIZE_ICON.new()
+	result_icon.visible = false
+	result_icon.custom_minimum_size = Vector2(30.0, 30.0)
+	result_row.add_child(result_icon)
+	result_row.add_child(result_label)
 
 	spin_button = Button.new()
 	spin_button.text = "Крутить" if can_spin else "Приходите завтра"
@@ -186,10 +199,14 @@ func _spin() -> void:
 
 	var prize: Dictionary = SEGMENTS[index]
 	_award(prize)
-	result_label.text = "Вы выиграли: " + String(prize["label"])
+	result_icon.set("kind", prize["type"])
+	result_icon.set("amount", prize["amount"])
+	result_icon.visible = true
+	result_icon.queue_redraw()
+	result_label.text = "+%d" % int(prize["amount"])
 	spin_button.text = "До завтра"
 	spinning = false
-	prize_won.emit(String(prize["label"]))
+	prize_won.emit("+%d" % int(prize["amount"]))
 
 
 func _award(prize: Dictionary) -> void:
@@ -244,21 +261,19 @@ class Wheel extends Control:
 			)
 
 			var mid := (start + finish) * 0.5
-			draw_set_transform(
-				center + Vector2(cos(mid), sin(mid)) * radius * 0.68,
-				mid + PI * 0.5,
-				Vector2.ONE
+			var direction := Vector2(cos(mid), sin(mid))
+			PRIZE_ICON.draw_prize(
+				self, String(segments[i]["type"]), center + direction * radius * 0.56, 30.0
 			)
 			draw_string(
 				ThemeDB.fallback_font,
-				Vector2(-70.0, 6.0),
-				segments[i]["label"],
+				center + direction * radius * 0.80 + Vector2(-40.0, 7.0),
+				"+%d" % int(segments[i]["amount"]),
 				HORIZONTAL_ALIGNMENT_CENTER,
-				140.0,
-				15,
+				80.0,
+				18,
 				Color("ffffff")
 			)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 		draw_arc(center, radius, 0.0, TAU, 72, Color("ffd166"), 4.0, true)
 		draw_circle(center, 20.0, Color("1b2438"))

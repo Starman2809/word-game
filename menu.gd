@@ -5,6 +5,7 @@ const LEVELS := preload("res://levels.gd")
 const GAME_SCRIPT := preload("res://game.gd")
 const CURRENCY_ICON := preload("res://currency_icon.gd")
 const SKINS := preload("res://skins.gd")
+const PRIZE_ICON := preload("res://prize_icon.gd")
 
 const GAME_SCENE := "res://game.tscn"
 const SAVE_PATH := "user://progress.cfg"
@@ -26,6 +27,7 @@ var coins_label: Label
 var energy_label: Label
 var energy_timer_label: Label
 var bg_rect: TextureRect
+var wheel_button_icon: Control
 var shop_open := false
 var energy_tick := 0.0
 
@@ -38,6 +40,7 @@ func _ready() -> void:
 	_build_background()
 	_build_currency_bar()
 	_build_ui()
+	_build_wheel_button()
 	Energy.changed.connect(_refresh_energy)
 	_refresh_energy()
 
@@ -154,10 +157,6 @@ func _build_ui() -> void:
 	var levels_button := _make_secondary_button("Выбрать уровень")
 	levels_button.pressed.connect(_open_levels)
 	box.add_child(levels_button)
-
-	var wheel_button := _make_secondary_button("Колесо фортуны")
-	wheel_button.pressed.connect(_open_wheel)
-	box.add_child(wheel_button)
 
 	var collection_button := _make_secondary_button("Коллекция")
 	collection_button.pressed.connect(_open_collection)
@@ -324,6 +323,47 @@ func _open_settings() -> void:
 	add_child(settings)
 
 
+func _build_wheel_button() -> void:
+	var button := Button.new()
+	button.tooltip_text = "Колесо фортуны"
+	button.custom_minimum_size = Vector2(68.0, 68.0)
+	button.anchor_left = 1.0
+	button.anchor_right = 1.0
+	button.offset_left = -92.0
+	button.offset_right = -24.0
+	button.offset_top = 74.0
+	button.offset_bottom = 142.0
+	button.add_theme_stylebox_override(
+		"normal", _make_box(Color(0.05, 0.07, 0.12, 0.8), 34, Color(0.85, 0.65, 0.2, 0.9))
+	)
+	button.add_theme_stylebox_override(
+		"hover", _make_box(Color(0.1, 0.14, 0.22, 0.95), 34, Color(1.0, 0.82, 0.35, 1.0))
+	)
+	button.add_theme_stylebox_override(
+		"pressed", _make_box(Color(0.08, 0.11, 0.18, 0.95), 34, Color(1.0, 0.82, 0.35, 1.0))
+	)
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	button.pressed.connect(_open_wheel)
+	add_child(button)
+
+	wheel_button_icon = PRIZE_ICON.new()
+	wheel_button_icon.set("kind", "wheel")
+	button.add_child(wheel_button_icon)
+	wheel_button_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_refresh_wheel_badge()
+
+
+func _refresh_wheel_badge() -> void:
+	if wheel_button_icon == null:
+		return
+	var cfg := ConfigFile.new()
+	var used_today := false
+	if cfg.load(SAVE_PATH) == OK:
+		used_today = str(cfg.get_value("game", "wheel_date", "")) == Time.get_date_string_from_system()
+	wheel_button_icon.set("badge", not used_today)
+	wheel_button_icon.queue_redraw()
+
+
 func _open_collection() -> void:
 	if has_node("Collection"):
 		return
@@ -345,18 +385,21 @@ func _on_wheel_prize(_text: String) -> void:
 	_load_progress()
 	_refresh_labels()
 	_refresh_energy()
+	_refresh_wheel_badge()
 
 
 func _on_wheel_closed() -> void:
 	_load_progress()
 	_refresh_labels()
 	_refresh_energy()
+	_refresh_wheel_badge()
 
 
 func _on_settings_closed() -> void:
 	_load_progress()
 	_refresh_labels()
 	_apply_skins()
+	_refresh_wheel_badge()
 
 
 func _make_button(text_value: String) -> Button:
