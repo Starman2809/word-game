@@ -11,13 +11,15 @@ const SKINS := preload("res://skins.gd")
 static var open_map_on_ready := false
 
 const BG_COLOR := Color("0a0e18")
-const CELL_BG := Color("151b29")
-const CELL_EDGE := Color("2c3750")
-const CELL_TEXT := Color("eef2ff")
-const CIRCLE_BG := Color("1b2438")
-const CIRCLE_EDGE := Color("31405e")
-const CIRCLE_TEXT := Color("f2f5ff")
-const ACCENT := Color("4d8dff")
+var skin_cell_bg := Color("151b29")
+var skin_cell_edge := Color("2c3750")
+var skin_cell_text := Color("eef2ff")
+var skin_circle_bg := Color("1b2438")
+var skin_circle_edge := Color("31405e")
+var skin_circle_text := Color("f2f5ff")
+var skin_accent := Color("4d8dff")
+var skin_solved_bg := Color("1d2942")
+var skin_solved_edge := Color("3f5f9e")
 const ERROR_COLOR := Color("ff5a6a")
 const GRID_TOP := 130.0
 const GRID_HEIGHT := 530.0
@@ -130,17 +132,29 @@ func _ready() -> void:
 			return
 		level_paid = true
 
-	font = SKINS.font_for(SKINS.load_selection()["font"])
+	font = ThemeDB.fallback_font
+
+	var selection := SKINS.load_selection()
+	var skin := SKINS.letter_skin(selection["letters"])
+	skin_cell_bg = Color(skin["cell_bg"])
+	skin_cell_edge = Color(skin["cell_edge"])
+	skin_cell_text = Color(skin["cell_text"])
+	skin_circle_bg = Color(skin["circle_bg"])
+	skin_circle_edge = Color(skin["circle_edge"])
+	skin_circle_text = Color(skin["circle_text"])
+	skin_accent = Color(skin["accent"])
+	skin_solved_bg = Color(skin["solved_bg"])
+	skin_solved_edge = Color(skin["solved_edge"])
 
 	cell_style = StyleBoxFlat.new()
-	cell_style.bg_color = CELL_BG
-	cell_style.border_color = CELL_EDGE
+	cell_style.bg_color = skin_cell_bg
+	cell_style.border_color = skin_cell_edge
 	cell_style.set_border_width_all(2)
 	cell_style.set_corner_radius_all(10)
 
 	solved_style = StyleBoxFlat.new()
-	solved_style.bg_color = Color("1d2942")
-	solved_style.border_color = Color("3f5f9e")
+	solved_style.bg_color = skin_solved_bg
+	solved_style.border_color = skin_solved_edge
 	solved_style.set_border_width_all(2)
 	solved_style.set_corner_radius_all(10)
 
@@ -865,7 +879,7 @@ func _draw() -> void:
 			var letter: String = filled[cell]
 			var fs := cell_size * 0.56
 			var pos := Vector2(rect.position.x, rect.position.y + rect.size.y * 0.5 + fs * 0.36)
-			draw_string(font, pos, letter, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, int(fs), CELL_TEXT)
+			draw_string(font, pos, letter, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, int(fs), skin_cell_text)
 
 	# Линия, которую ведёт палец.
 	if dragging and not selected.is_empty():
@@ -874,15 +888,15 @@ func _draw() -> void:
 			pts.append(circle_centers[i])
 		pts.append(drag_pos)
 		if pts.size() >= 2:
-			var color := ERROR_COLOR if error_flash > 0.0 else ACCENT
+			var color := ERROR_COLOR if error_flash > 0.0 else skin_accent
 			draw_polyline(pts, color, 8.0, true)
 
 	# Кружки с буквами.
 	for i in circle_centers.size():
 		var center: Vector2 = circle_centers[i]
 		var is_selected: bool = selected.has(i)
-		draw_circle(center, circle_radius, ACCENT if is_selected else CIRCLE_BG)
-		draw_arc(center, circle_radius, 0.0, TAU, 48, ACCENT if is_selected else CIRCLE_EDGE, 3.0, true)
+		draw_circle(center, circle_radius, skin_accent if is_selected else skin_circle_bg)
+		draw_arc(center, circle_radius, 0.0, TAU, 48, skin_accent if is_selected else skin_circle_edge, 3.0, true)
 
 		var fs := 38
 		draw_string(
@@ -892,7 +906,7 @@ func _draw() -> void:
 			HORIZONTAL_ALIGNMENT_CENTER,
 			circle_radius * 2.0,
 			fs,
-			CIRCLE_TEXT
+			skin_circle_text
 		)
 
 	# Летящие в ячейки буквы.
@@ -912,7 +926,7 @@ func _draw() -> void:
 			HORIZONTAL_ALIGNMENT_CENTER,
 			90.0,
 			fs,
-			Color(1.0, 1.0, 1.0, 1.0)
+			skin_cell_text
 		)
 
 	# Вспышка вокруг ячейки, открытой подсказкой.
@@ -934,7 +948,7 @@ func _draw() -> void:
 			HORIZONTAL_ALIGNMENT_CENTER,
 			view.x,
 			38,
-			Color(0.92, 0.96, 1.0, 0.95)
+			skin_cell_text
 		)
 
 

@@ -1,9 +1,9 @@
 extends RefCounted
-## Скины: фоны и шрифты букв. Выбор хранится в сохранении.
+## Скины: фоны и оформление букв. Выбор хранится в сохранении.
 
 const SAVE_PATH := "user://progress.cfg"
 const DEFAULT_BG := "sakura"
-const DEFAULT_FONT := "default"
+const DEFAULT_LETTERS := "classic"
 
 const BACKGROUNDS := [
 	{"id": "sakura", "name": "Сакура", "kind": "photo"},
@@ -33,15 +33,71 @@ const BACKGROUNDS := [
 	},
 ]
 
-const FONTS := [
-	{"id": "default", "name": "Классика", "path": ""},
-	{"id": "rubik", "name": "Рубленый", "path": "res://assets/fonts/Rubik.ttf"},
-	{"id": "caveat", "name": "Рукописный", "path": "res://assets/fonts/Caveat.ttf"},
-	{"id": "russo", "name": "Плакатный", "path": "res://assets/fonts/RussoOne.ttf"},
+const LETTER_SKINS := [
 	{
-		"id": "playfair",
-		"name": "Книжный",
-		"path": "res://assets/fonts/PlayfairDisplay.ttf",
+		"id": "classic",
+		"name": "Классика",
+		"circle_bg": Color("1b2438"),
+		"circle_edge": Color("31405e"),
+		"circle_text": Color("f2f5ff"),
+		"cell_bg": Color("151b29"),
+		"cell_edge": Color("2c3750"),
+		"cell_text": Color("eef2ff"),
+		"accent": Color("4d8dff"),
+		"solved_bg": Color("1d2942"),
+		"solved_edge": Color("3f5f9e"),
+	},
+	{
+		"id": "gold",
+		"name": "Золото",
+		"circle_bg": Color("2a2113"),
+		"circle_edge": Color("8a6a2a"),
+		"circle_text": Color("fff1c4"),
+		"cell_bg": Color("231c10"),
+		"cell_edge": Color("7a5a1e"),
+		"cell_text": Color("ffedb0"),
+		"accent": Color("f0b429"),
+		"solved_bg": Color("3a2c12"),
+		"solved_edge": Color("b8860b"),
+	},
+	{
+		"id": "neon",
+		"name": "Неон",
+		"circle_bg": Color("101a2e"),
+		"circle_edge": Color("2de2ff"),
+		"circle_text": Color("e8feff"),
+		"cell_bg": Color("0c1526"),
+		"cell_edge": Color("1f7f9e"),
+		"cell_text": Color("d8fbff"),
+		"accent": Color("2de2ff"),
+		"solved_bg": Color("123348"),
+		"solved_edge": Color("2de2ff"),
+	},
+	{
+		"id": "ice",
+		"name": "Лёд",
+		"circle_bg": Color("16283a"),
+		"circle_edge": Color("8fd8ff"),
+		"circle_text": Color("f0fbff"),
+		"cell_bg": Color("101d2b"),
+		"cell_edge": Color("5aa7cc"),
+		"cell_text": Color("eaf9ff"),
+		"accent": Color("8fd8ff"),
+		"solved_bg": Color("1b3a4f"),
+		"solved_edge": Color("8fd8ff"),
+	},
+	{
+		"id": "rose",
+		"name": "Роза",
+		"circle_bg": Color("2a1622"),
+		"circle_edge": Color("d96a9a"),
+		"circle_text": Color("ffeaf2"),
+		"cell_bg": Color("22121c"),
+		"cell_edge": Color("a94d74"),
+		"cell_text": Color("ffdfe9"),
+		"accent": Color("ff7aa8"),
+		"solved_bg": Color("3a1c2a"),
+		"solved_edge": Color("ff7aa8"),
 	},
 ]
 
@@ -49,22 +105,24 @@ const FONTS := [
 static func load_selection() -> Dictionary:
 	var cfg := ConfigFile.new()
 	var bg := DEFAULT_BG
-	var font_id := DEFAULT_FONT
+	var letters := DEFAULT_LETTERS
 	if cfg.load(SAVE_PATH) == OK:
 		bg = str(cfg.get_value("game", "bg_skin", DEFAULT_BG))
-		font_id = str(cfg.get_value("game", "font_skin", DEFAULT_FONT))
+		letters = str(cfg.get_value("game", "letter_skin", DEFAULT_LETTERS))
 	if background(bg).is_empty():
 		bg = DEFAULT_BG
-	if font_data(font_id).is_empty():
-		font_id = DEFAULT_FONT
-	return {"bg": bg, "font": font_id}
+	if letter_skin(letters).is_empty():
+		letters = DEFAULT_LETTERS
+	return {"bg": bg, "letters": letters}
 
 
-static func save_selection(bg_id: String, font_id: String) -> void:
+static func save_selection(bg_id: String, letter_id: String) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(SAVE_PATH)
 	cfg.set_value("game", "bg_skin", bg_id)
-	cfg.set_value("game", "font_skin", font_id)
+	cfg.set_value("game", "letter_skin", letter_id)
+	if cfg.has_section_key("game", "font_skin"):
+		cfg.erase_section_key("game", "font_skin")
 	cfg.save(SAVE_PATH)
 
 
@@ -75,9 +133,9 @@ static func background(bg_id: String) -> Dictionary:
 	return {}
 
 
-static func font_data(font_id: String) -> Dictionary:
-	for data in FONTS:
-		if String(data["id"]) == font_id:
+static func letter_skin(letter_id: String) -> Dictionary:
+	for data in LETTER_SKINS:
+		if String(data["id"]) == letter_id:
 			return data
 	return {}
 
@@ -113,13 +171,3 @@ static func make_background(bg_id: String) -> Texture2D:
 	texture.width = 16
 	texture.height = 512
 	return texture
-
-
-static func font_for(font_id: String) -> Font:
-	var data := font_data(font_id)
-	if data.is_empty() or String(data["path"]) == "":
-		return ThemeDB.fallback_font
-	var resource: Resource = load(String(data["path"]))
-	if resource is Font:
-		return resource
-	return ThemeDB.fallback_font

@@ -254,7 +254,9 @@ func _reset_progress() -> void:
 	cfg.set_value("game", "cleared", {})
 	cfg.set_value("game", "hints", 3)
 	cfg.set_value("game", "bg_skin", "sakura")
-	cfg.set_value("game", "font_skin", "default")
+	cfg.set_value("game", "letter_skin", "classic")
+	if cfg.has_section_key("game", "font_skin"):
+		cfg.erase_section_key("game", "font_skin")
 	cfg.save(SAVE_PATH)
 	Energy.reset()
 	status_label.text = "Прогресс сброшен"

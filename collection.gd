@@ -11,10 +11,10 @@ const ACCENT_HOVER := Color("4a82ea")
 const ACCENT_PRESSED := Color("2d5cb0")
 
 var current_bg := "sakura"
-var current_font := "default"
+var current_letters := "classic"
 
 var bg_buttons := {}
-var font_buttons := {}
+var letter_buttons := {}
 var pages := {}
 var tab_buttons := {}
 
@@ -24,7 +24,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var selection := SKINS.load_selection()
 	current_bg = selection["bg"]
-	current_font = selection["font"]
+	current_letters = selection["letters"]
 	_build()
 	_show_page("bg")
 
@@ -73,7 +73,7 @@ func _build() -> void:
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	box.add_child(tabs)
-	for entry in [["bg", "Фоны"], ["font", "Шрифты"]]:
+	for entry in [["bg", "Фоны"], ["letters", "Буквы"]]:
 		var tab := _make_tab(entry[1])
 		tab.pressed.connect(_show_page.bind(entry[0]))
 		tabs.add_child(tab)
@@ -92,12 +92,12 @@ func _build() -> void:
 	content.add_child(bg_page)
 	pages["bg"] = bg_page
 
-	var font_page := VBoxContainer.new()
-	font_page.add_theme_constant_override("separation", 10)
-	for data in SKINS.FONTS:
-		font_page.add_child(_make_font_button(data))
-	content.add_child(font_page)
-	pages["font"] = font_page
+	var letters_page := VBoxContainer.new()
+	letters_page.add_theme_constant_override("separation", 10)
+	for data in SKINS.LETTER_SKINS:
+		letters_page.add_child(_make_letter_button(data))
+	content.add_child(letters_page)
+	pages["letters"] = letters_page
 
 	var close := _make_button("Готово", ACCENT, ACCENT_HOVER, ACCENT_PRESSED, 64.0)
 	close.pressed.connect(_close)
@@ -159,18 +159,17 @@ func _make_bg_card(data: Dictionary) -> Button:
 	return button
 
 
-func _make_font_button(data: Dictionary) -> Button:
-	var font_id: String = data["id"]
+func _make_letter_button(data: Dictionary) -> Button:
+	var letter_id: String = data["id"]
 	var button := Button.new()
 	button.text = "Аа Бб Вв · %s" % data["name"]
 	button.custom_minimum_size = Vector2(0.0, 62.0)
-	button.add_theme_font_override("font", SKINS.font_for(font_id))
 	button.add_theme_font_size_override("font_size", 24)
-	button.add_theme_color_override("font_color", Color("ffffff"))
-	button.add_theme_color_override("font_hover_color", Color("ffffff"))
+	button.add_theme_color_override("font_color", data["circle_text"])
+	button.add_theme_color_override("font_hover_color", data["circle_text"])
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	button.pressed.connect(_select_font.bind(font_id))
-	font_buttons[font_id] = button
+	button.pressed.connect(_select_letter.bind(letter_id))
+	letter_buttons[letter_id] = button
 	return button
 
 
@@ -254,16 +253,29 @@ func _style_tab(tab: Button, active: bool) -> void:
 
 func _select_bg(bg_id: String) -> void:
 	current_bg = bg_id
-	SKINS.save_selection(current_bg, current_font)
+	SKINS.save_selection(current_bg, current_letters)
 	_restyle()
 	changed.emit()
 
 
-func _select_font(font_id: String) -> void:
-	current_font = font_id
-	SKINS.save_selection(current_bg, current_font)
+func _select_letter(letter_id: String) -> void:
+	current_letters = letter_id
+	SKINS.save_selection(current_bg, current_letters)
 	_restyle()
 	changed.emit()
+
+
+func _letter_style(data: Dictionary, selected: bool) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = data["circle_bg"]
+	box.set_corner_radius_all(16)
+	if selected:
+		box.border_color = Color("ffd166")
+		box.set_border_width_all(3)
+	else:
+		box.border_color = data["circle_edge"]
+		box.set_border_width_all(2)
+	return box
 
 
 func _restyle() -> void:
@@ -273,12 +285,14 @@ func _restyle() -> void:
 		button.add_theme_stylebox_override("normal", style)
 		button.add_theme_stylebox_override("hover", style)
 		button.add_theme_stylebox_override("pressed", style)
-	for id in font_buttons:
-		var style := _card_style(id == current_font)
-		var button: Button = font_buttons[id]
+	for id in letter_buttons:
+		var data := SKINS.letter_skin(id)
+		var style := _letter_style(data, id == current_letters)
+		var button: Button = letter_buttons[id]
 		button.add_theme_stylebox_override("normal", style)
 		button.add_theme_stylebox_override("hover", style)
 		button.add_theme_stylebox_override("pressed", style)
+		button.add_theme_color_override("font_color", data["circle_text"])
 
 
 func _close() -> void:
