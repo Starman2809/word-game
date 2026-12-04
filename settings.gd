@@ -11,7 +11,7 @@ const ACCENT_PRESSED := Color("2d5cb0")
 const DANGER := Color("8f2b36")
 const DANGER_HOVER := Color("a83a47")
 
-const DEFAULT_MUSIC_VOLUME := 0.7
+const DEFAULT_MUSIC_VOLUME := 0.63  # 0.7 минус 10%
 const DEFAULT_SFX_VOLUME := 0.85
 
 var vibrate := true
