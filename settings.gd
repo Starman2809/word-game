@@ -1,5 +1,5 @@
 extends Control
-## Экран настроек: громкость музыки и звуков, вибрация, сброс прогресса.
+## Экран настроек: музыка и звуки (вкл/выкл), вибрация, сброс прогресса.
 
 signal closed
 
@@ -17,10 +17,14 @@ const DEFAULT_SFX_VOLUME := 0.85
 var vibrate := true
 var music_volume := DEFAULT_MUSIC_VOLUME
 var sfx_volume := DEFAULT_SFX_VOLUME
+var music_on := true
+var sfx_on := true
 var reset_armed := false
 var show_reset := true
 
 var vibrate_button: Button
+var music_button: Button
+var sfx_button: Button
 var reset_button: Button
 var status_label: Label
 
@@ -48,6 +52,9 @@ func _load_settings() -> void:
 	if audio_node != null:
 		music_volume = clampf(float(audio_node.music_volume), 0.0, 1.0)
 		sfx_volume = clampf(float(audio_node.sfx_volume), 0.0, 1.0)
+
+	music_on = music_volume > 0.001
+	sfx_on = sfx_volume > 0.001
 
 
 func _build() -> void:
@@ -84,8 +91,13 @@ func _build() -> void:
 	title.add_theme_color_override("font_color", Color("eef2ff"))
 	box.add_child(title)
 
-	_build_volume_row(box, "Музыка", music_volume, _on_music_volume_changed)
-	_build_volume_row(box, "Звуки", sfx_volume, _on_sfx_volume_changed)
+	music_button = _make_button("", Color(0.05, 0.07, 0.12, 0.85), Color(0.35, 0.45, 0.65, 0.9))
+	music_button.pressed.connect(_toggle_music)
+	box.add_child(music_button)
+
+	sfx_button = _make_button("", Color(0.05, 0.07, 0.12, 0.85), Color(0.35, 0.45, 0.65, 0.9))
+	sfx_button.pressed.connect(_toggle_sfx)
+	box.add_child(sfx_button)
 
 	vibrate_button = _make_button("", Color(0.05, 0.07, 0.12, 0.85), Color(0.35, 0.45, 0.65, 0.9))
 	vibrate_button.pressed.connect(_toggle_vibrate)
@@ -111,73 +123,37 @@ func _build() -> void:
 	box.add_child(close)
 	close.grab_focus()
 
+	_update_audio_text()
 	_update_vibrate_text()
 
 
-func _build_volume_row(
-	box: VBoxContainer, caption: String, value: float, on_change: Callable
-) -> void:
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 12)
-	box.add_child(head)
-
-	var name_label := Label.new()
-	name_label.text = caption
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_label.add_theme_font_size_override("font_size", 26)
-	name_label.add_theme_color_override("font_color", Color("e8eeff"))
-	head.add_child(name_label)
-
-	var value_label := Label.new()
-	value_label.text = "%d%%" % int(round(value * 100.0))
-	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	value_label.add_theme_font_size_override("font_size", 24)
-	value_label.add_theme_color_override("font_color", Color("8c98b5"))
-	head.add_child(value_label)
-
-	var slider := HSlider.new()
-	slider.min_value = 0.0
-	slider.max_value = 1.0
-	slider.step = 0.05
-	slider.value = value
-	slider.custom_minimum_size = Vector2(0.0, 40.0)
-	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slider.add_theme_stylebox_override("slider", _make_slider_track(Color("1b2438")))
-	slider.add_theme_stylebox_override("grabber_area", _make_slider_track(ACCENT))
-	slider.add_theme_stylebox_override("grabber_area_highlight", _make_slider_track(ACCENT_HOVER))
-	slider.value_changed.connect(
-		func(new_value: float) -> void:
-			value_label.text = "%d%%" % int(round(new_value * 100.0))
-			on_change.call(new_value)
-	)
-	box.add_child(slider)
-
-
-func _make_slider_track(color: Color) -> StyleBoxFlat:
-	var track := StyleBoxFlat.new()
-	track.bg_color = color
-	track.set_corner_radius_all(7)
-	track.content_margin_top = 7.0
-	track.content_margin_bottom = 7.0
-	return track
-
-
-func _on_music_volume_changed(value: float) -> void:
-	music_volume = value
+func _toggle_music() -> void:
+	music_on = not music_on
+	music_volume = DEFAULT_MUSIC_VOLUME if music_on else 0.0
 	var audio_node := get_node_or_null("/root/Audio")
 	if audio_node != null:
-		audio_node.set_music_volume(value)
+		audio_node.set_music_volume(music_volume)
 	else:
-		_save_value("music_volume", value, "audio")
+		_save_value("music_volume", music_volume, "audio")
+	_update_audio_text()
 
 
-func _on_sfx_volume_changed(value: float) -> void:
-	sfx_volume = value
+func _toggle_sfx() -> void:
+	sfx_on = not sfx_on
+	sfx_volume = DEFAULT_SFX_VOLUME if sfx_on else 0.0
 	var audio_node := get_node_or_null("/root/Audio")
 	if audio_node != null:
-		audio_node.set_sfx_volume(value)
+		audio_node.set_sfx_volume(sfx_volume)
 	else:
-		_save_value("sfx_volume", value, "audio")
+		_save_value("sfx_volume", sfx_volume, "audio")
+	_update_audio_text()
+
+
+func _update_audio_text() -> void:
+	if music_button != null:
+		music_button.text = "Музыка: вкл" if music_on else "Музыка: выкл"
+	if sfx_button != null:
+		sfx_button.text = "Звуки: вкл" if sfx_on else "Звуки: выкл"
 
 
 func _make_panel() -> StyleBoxFlat:
