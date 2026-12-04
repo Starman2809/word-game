@@ -10,7 +10,7 @@ const SFX_VOICES := 6
 const BUS_MUSIC := "Music"
 const BUS_SFX := "SFX"
 
-const DEFAULT_MUSIC_VOLUME := 0.63  # 0.7 минус 10%
+const DEFAULT_MUSIC_VOLUME := 0.5
 const DEFAULT_SFX_VOLUME := 0.85
 
 var music_volume := DEFAULT_MUSIC_VOLUME
